@@ -40,6 +40,27 @@ const makeEnvironment = (
   DesktopEnvironment.DesktopEnvironment.pipe(Effect.provide(makeEnvironmentLayer(overrides, env)));
 
 describe("DesktopEnvironment", () => {
+  it.effect("isolates packaged V2 builds even with inherited T3 configuration", () =>
+    Effect.gen(function* () {
+      const environment = yield* makeEnvironment(
+        { isPackaged: true, appVersion: "0.0.40-v2.20260909.1" },
+        {
+          T3CODE_HOME: "/Users/alice/.t3",
+          T3CODE_PORT: "3773",
+          VITE_DEV_SERVER_URL: "http://localhost:5173",
+        },
+      );
+      assert.equal(environment.displayName, "T3 Code (V2)");
+      assert.equal(environment.baseDir, "/Users/alice/.t3-v2");
+      assert.equal(environment.stateDir, "/Users/alice/.t3-v2/userdata");
+      assert.equal(environment.userDataDirName, "t3code-v2");
+      assert.equal(environment.legacyUserDataDirName, "t3code-v2");
+      assert.deepEqual(environment.devServerUrl, Option.none());
+      assert.deepEqual(environment.configuredBackendPort, Option.none());
+      assert.equal(environment.appUserModelId, "com.t3tools.t3code.v2");
+    }),
+  );
+
   it.effect("derives state paths and development identity inside Effect", () =>
     Effect.gen(function* () {
       const environment = yield* makeEnvironment(

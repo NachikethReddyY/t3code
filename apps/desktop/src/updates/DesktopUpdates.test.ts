@@ -19,6 +19,17 @@ import * as DesktopUpdates from "./DesktopUpdates.ts";
 import { flushCallbacks, makeHarness } from "./updatesTestHarness.ts";
 
 describe("DesktopUpdates", () => {
+  it.effect("keeps local V2 builds off update feeds", () => {
+    const harness = makeHarness({ appVersion: "0.0.40-v2.20260909.1" });
+    return Effect.gen(function* () {
+      const updates = yield* DesktopUpdates.DesktopUpdates;
+      yield* updates.configure;
+      assert.equal((yield* updates.getState).enabled, false);
+      assert.deepEqual(harness.feedUrls(), []);
+      assert.equal(harness.checkCount(), 0);
+    }).pipe(Effect.provide(harness.layer), Effect.scoped);
+  });
+
   it("preserves complete causes for update poller and event failures", () => {
     const cause = Cause.combine(
       Cause.fail(new Error("updater failed")),

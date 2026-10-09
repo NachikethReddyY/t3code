@@ -268,6 +268,31 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     assert.equal(resolveDesktopProductName("0.0.17-nightly.20260413.42"), "T3 Code (Nightly)");
   });
 
+  it.effect("isolates the V2 bundle and uses dedicated branding", () =>
+    Effect.gen(function* () {
+      const config = yield* createBuildConfig(
+        "mac",
+        "dmg",
+        "0.0.40-v2.20260909.1",
+        false,
+        true,
+        3000,
+        undefined,
+      );
+      assert.equal(config.productName, "T3 Code (V2)");
+      assert.equal(config.appId, "com.t3tools.t3code.v2");
+      assert.equal((config.mac as { identity: string }).identity, "-");
+      assert.equal(
+        resolveDesktopBuildIconAssets("0.0.40-v2.20260909.1").macIconPng,
+        BRAND_ASSET_PATHS.v2MacIconPng,
+      );
+      assert.isUndefined(config.publish);
+      assert.deepEqual((config.mac as { protocols: unknown[] }).protocols, [
+        { name: "T3 Code (V2)", schemes: ["t3code-v2"] },
+      ]);
+    }),
+  );
+
   it("switches desktop packaging icons to the nightly artwork for nightly versions", () => {
     assert.deepStrictEqual(resolveDesktopBuildIconAssets("0.0.17"), {
       macIconPng: BRAND_ASSET_PATHS.productionMacIconPng,

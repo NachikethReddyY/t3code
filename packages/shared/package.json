@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./desktopV2Build": {
+      "types": "./src/desktopV2Build.ts",
+      "import": "./src/desktopV2Build.ts"
+    },
     "./themePalettes": {
       "types": "./src/themePalettes.ts",
       "import": "./src/themePalettes.ts"

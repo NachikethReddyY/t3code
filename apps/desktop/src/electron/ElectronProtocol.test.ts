@@ -17,6 +17,12 @@ vi.mock("electron", () => ({
 import * as ElectronProtocol from "./ElectronProtocol.ts";
 
 describe("ElectronProtocol", () => {
+  it("uses a separate V2 renderer and callback origin", () => {
+    assert.equal(ElectronProtocol.getDesktopUrl(false, "0.0.40-v2.20260909.1"), "t3code-v2://app/");
+    assert.equal(ElectronProtocol.getDesktopUrl(false, "0.0.40"), "t3code://app/");
+    assert.equal(ElectronProtocol.getDesktopUrl(true), "t3code-dev://app/");
+  });
+
   beforeEach(() => {
     handleMock.mockReset();
     netFetchMock.mockReset();
