@@ -167,6 +167,22 @@ export function buildFileDiffIdentityKey(fileDiff: FileDiffMetadata): string {
   return `${resolveFileDiffPreviousPath(fileDiff)}\u0000${resolveFileDiffPath(fileDiff)}`;
 }
 
+/**
+ * Git emits a same-path file type change as separate delete and add records. Keep the usual
+ * path-pair identity stable, but disambiguate later occurrences so CodeView receives unique ids.
+ */
+export function buildFileDiffIdentityKeys(
+  files: ReadonlyArray<FileDiffMetadata>,
+): ReadonlyArray<string> {
+  const occurrences = new Map<string, number>();
+  return files.map((file) => {
+    const identity = buildFileDiffIdentityKey(file);
+    const occurrence = occurrences.get(identity) ?? 0;
+    occurrences.set(identity, occurrence + 1);
+    return occurrence === 0 ? identity : `${identity}\u0000${occurrence}`;
+  });
+}
+
 export function buildFileDiffRenderKey(fileDiff: FileDiffMetadata): string {
   const cacheKey = fileDiff.cacheKey;
   if (!cacheKey) return `${fileDiff.prevName ?? "none"}:${fileDiff.name}`;

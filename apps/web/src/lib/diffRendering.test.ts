@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   buildFileDiffContentVersion,
   buildFileDiffIdentityKey,
+  buildFileDiffIdentityKeys,
   buildFileDiffRenderKey,
   buildPatchCacheKey,
   getDiffLineStat,
@@ -85,6 +86,29 @@ describe("getRenderablePatch", () => {
 });
 
 describe("diff file reconciliation", () => {
+  it("disambiguates the delete and add records from a same-path file type change", () => {
+    const patch = [
+      "diff --git a/AGENTS.md b/AGENTS.md",
+      "deleted file mode 100644",
+      "--- a/AGENTS.md",
+      "+++ /dev/null",
+      "@@ -1 +0,0 @@",
+      "-old contents",
+      "diff --git a/AGENTS.md b/AGENTS.md",
+      "new file mode 120000",
+      "--- /dev/null",
+      "+++ b/AGENTS.md",
+      "@@ -0,0 +1 @@",
+      "+core-files/AGENTS.md",
+    ].join("\n");
+    const parsed = getRenderablePatch(patch, "same-path-type-change");
+    expect(parsed?.kind).toBe("files");
+    if (parsed?.kind !== "files") return;
+
+    expect(parsed.files).toHaveLength(2);
+    expect(new Set(buildFileDiffIdentityKeys(parsed.files)).size).toBe(2);
+  });
+
   it("keeps Pierre's render key stable when a partial diff hydrates", () => {
     const patch = [
       "diff --git a/example.ts b/example.ts",

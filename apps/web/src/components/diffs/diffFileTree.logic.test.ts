@@ -12,6 +12,12 @@ function file(type: FileDiffMetadata["type"], name: string, prevName = name): Fi
 }
 
 describe("diffFileTreeEntries", () => {
+  it("shows a same-path file type change once", () => {
+    expect(diffFileTreeEntries([file("deleted", "AGENTS.md"), file("new", "AGENTS.md")])).toEqual([
+      { path: "AGENTS.md", status: "modified" },
+    ]);
+  });
+
   it("maps each change type to its git status under the file's current path", () => {
     expect(
       diffFileTreeEntries([
